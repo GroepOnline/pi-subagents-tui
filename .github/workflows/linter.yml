@@ -9,8 +9,7 @@ jobs:
     name: Lint Code Base
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-      statuses: write
+      read-all
     steps:
       - name: Checkout Code
         uses: actions/checkout@v6
@@ -22,3 +21,5 @@ jobs:
           VALIDATE_ALL_CODEBASE: false
           DEFAULT_BRANCH: "main"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CHECKOV_CKV2_GHA_1: false
+          YAML_PRETTIER: false

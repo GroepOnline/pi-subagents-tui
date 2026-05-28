@@ -11,13 +11,11 @@ jobs:
     name: Analyze
     runs-on: ubuntu-latest
     permissions:
-      actions: read
-      contents: read
-      security-events: write
+      read-all
     strategy:
       fail-fast: false
       matrix:
-        language: [ 'javascript', 'python' ]
+        language: [ 'go' ]
     steps:
     - name: Checkout repository
       uses: actions/checkout@v6
