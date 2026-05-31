@@ -1,0 +1,22 @@
+{
+  "name": "pi-subagents-tui environment",
+  "image": "mcr.microsoft.com/devcontainers/base:oraclelinux-9",
+  "features": {
+    "ghcr.io/devcontainers/features/go:1": {
+      "version": "1.26.2"
+    },
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    "ghcr.io/devcontainers/features/common-utils:2": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.vscode-pull-request-github",
+        "EditorConfig.EditorConfig",
+        "golang.go"
+      ]
+    }
+  },
+  "postCreateCommand": "go mod download"
+}
