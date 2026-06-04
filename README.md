@@ -49,7 +49,7 @@ interface CinematicPayload {
 
 ### Prerequisites
 
-- Go 1.22+
+- Go 1.23+
 
 ### Build
 
@@ -81,13 +81,16 @@ go build ./...
 
 ```
 cinematic-renderer/
-  main.go                    # Entry point, stdin reader, render loop
+  main.go                    # Entry point
   go.mod / go.sum             # Dependencies
   internal/
     widget/                   # Bubble Tea model and rendering logic
-      model.go                # State management
-      view.go                 # Render functions
-      update.go               # Message handling
+      types.go                # Data models and payload types
+      model.go                # State management and Init
+      update.go               # Message handling and IPC
+      view.go                 # Render functions and lipgloss styling
+      background.go           # Plasma background animation
+      widget_test.go          # Unit tests
 ```
 
 ### Running Locally
@@ -182,8 +185,8 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) includes a Go job:
 go:
   runs-on: ubuntu-latest
   steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v6
     - uses: actions/setup-go@v5
-      with: { go-version: '1.22' }
+      with: { go-version: '1.26' }
     - run: cd cinematic-renderer && go vet ./... && go build ./... && go test ./...
 ```
