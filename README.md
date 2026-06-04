@@ -164,7 +164,7 @@ this.sidecar = undefined;
 
 ### Binary not found
 
-Ensure `cinematic-tui` (or `cinematic-tui.exe` on Windows) exists in the repo root. It is ignored by Git (see `.gitignore`) and must be built locally.
+Ensure `cinematic-tui` (or `cinematic-tui.exe` on Windows) exists in the repository root. It is ignored by Git (see `.gitignore`) and must be built locally.
 
 ### No output appearing
 
