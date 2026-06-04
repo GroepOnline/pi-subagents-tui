@@ -1,4 +1,5 @@
 .worktrees/
+showcase/html/
 cinematic-tui
 cinematic-tui.exe
 *.test

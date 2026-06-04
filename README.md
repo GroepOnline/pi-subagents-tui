@@ -8,6 +8,14 @@
 
 When the user sets UI style to `"cinematic"` in `/agents` → Settings, `src/ui/agent-widget.ts` spawns this binary as a child process. The TypeScript host sends a JSON payload every tick; the Go renderer produces a rich terminal UI.
 
+### Showcase
+
+|            Dashboard (3 agents)             |           Mixed statuses            |        Idle / plasma only         |
+| :-----------------------------------------: | :---------------------------------: | :-------------------------------: |
+| ![Dashboard](showcase/images/dashboard.png) | ![Mixed](showcase/images/mixed.png) | ![Idle](showcase/images/idle.png) |
+
+More samples and regeneration steps: [showcase/README.md](showcase/README.md). Contributing via PR: [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ---
 
 ## Architecture
