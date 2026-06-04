@@ -12,6 +12,18 @@ func ShowcaseModel(payload CinematicPayload, width, height, frame int) Model {
 	return m
 }
 
+// FrameForScenario picks distinct plasma frames so showcase PNGs differ visually.
+func FrameForScenario(scenario string) int {
+	switch scenario {
+	case "mixed":
+		return 120
+	case "idle":
+		return 12
+	default:
+		return 48
+	}
+}
+
 // DemoPayloads returns named showcase scenarios.
 func DemoPayloads() map[string]CinematicPayload {
 	return map[string]CinematicPayload{
