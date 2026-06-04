@@ -12,7 +12,7 @@ func main() {
 	scenario := flag.String("scenario", "dashboard", "showcase scenario: dashboard, mixed, idle")
 	width := flag.Int("width", 100, "terminal width in cells")
 	height := flag.Int("height", 28, "terminal height in cells")
-	frame := flag.Int("frame", 48, "plasma animation frame")
+	frame := flag.Int("frame", -1, "plasma animation frame (-1 = scenario default)")
 	list := flag.Bool("list", false, "list available scenarios")
 	flag.Parse()
 
@@ -30,6 +30,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	m := widget.ShowcaseModel(payload, *width, *height, *frame)
+	frameVal := *frame
+	if frameVal < 0 {
+		frameVal = widget.FrameForScenario(*scenario)
+	}
+	m := widget.ShowcaseModel(payload, *width, *height, frameVal)
 	_, _ = fmt.Fprint(os.Stdout, m.View())
 }

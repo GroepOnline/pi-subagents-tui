@@ -9,9 +9,7 @@ import (
 var (
 	titleStyle = lipgloss.NewStyle().
 			Bold(true).
-			Foreground(lipgloss.Color("#FFFFFF")).
-			Background(lipgloss.Color("#1A1A2E")).
-			Padding(0, 1)
+			Foreground(lipgloss.Color("#FFFFFF"))
 
 	agentIDStyle = lipgloss.NewStyle().
 			Foreground(lipgloss.Color("#00FFFF")).
@@ -83,5 +81,20 @@ func (m Model) View() string {
 		lines = append(lines, line)
 	}
 
-	return bgView + strings.Join(lines, "")
+	width := m.width
+	height := m.height
+	if width <= 0 {
+		width = m.bg.width
+	}
+	if height <= 0 {
+		height = m.bg.height
+	}
+	if width <= 0 {
+		width = 80
+	}
+	if height <= 0 {
+		height = 24
+	}
+
+	return overlayForeground(bgView, strings.Join(lines, "\n"), width, height)
 }
