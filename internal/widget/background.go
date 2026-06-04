@@ -1,12 +1,9 @@
-// Package widget provides a plasma-style animated background for Bubbletea TUIs.
-//
-// This is a vendored/self-contained implementation that replaces the external
-// github.com/OnlineChef/bubbletea-cinematic/widget dependency.
 package widget
 
 import (
 	"math"
 	"strings"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -25,7 +22,7 @@ func NewPlasmaBackground(width, height int) *BackgroundWidget {
 
 // Init returns a tick command to start the animation loop.
 func (w *BackgroundWidget) Init() tea.Cmd {
-	return nil
+	return tickCmd()
 }
 
 // Update handles window resize and tick messages.
@@ -34,8 +31,9 @@ func (w *BackgroundWidget) Update(msg tea.Msg) (*BackgroundWidget, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		w.width = msg.Width
 		w.height = msg.Height
+	case tickMsg:
+		w.frame++
 	}
-	w.frame++
 	return w, nil
 }
 
@@ -95,4 +93,14 @@ func itoa(i int) string {
 		return string([]byte{byte('0' + i/10), byte('0' + i%10)})
 	}
 	return string([]byte{byte('0' + i/100), byte('0' + (i/10)%10), byte('0' + i%10)})
+}
+
+// tickMsg is sent on every animation frame.
+type tickMsg struct{}
+
+// tickCmd returns a command that sends a tickMsg after a short delay.
+func tickCmd() tea.Cmd {
+	return tea.Tick(16, func(time.Time) tea.Msg {
+		return tickMsg{}
+	})
 }
