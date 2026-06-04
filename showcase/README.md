@@ -1,6 +1,6 @@
 # Showcase
 
-Visual samples of the Pi Cinematic TUI sidecar for READMEs, docs, and release notes.
+Visual samples of the Pi Cinematic TUI sidecar for readmes, docs, and release notes.
 
 ## Assets
 
