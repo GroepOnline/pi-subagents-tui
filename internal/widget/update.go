@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"sync"
+	"sync/atomic"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -24,6 +25,7 @@ var (
 	stdinCh     = make(chan string, 1)
 	stdinOnce   sync.Once
 	stdinReader *bufio.Scanner
+	stdinClosed atomic.Bool // Track if stdin has been closed
 )
 
 func initStdinReader() {
@@ -34,15 +36,19 @@ func initStdinReader() {
 			stdinCh <- line
 		}
 		if err := stdinReader.Err(); err != nil {
-			// We can't send tea.Msg from here, so we'll handle errors in the cmd
-			// For now, just stop reading
+			// Stdin read error - will be handled by stdinClosed check
 		}
+		stdinClosed.Store(true)
 		close(stdinCh)
 	}()
 }
 
 // startStdinReader returns a command that reads from the stdin channel.
 func startStdinReader() tea.Cmd {
+	// If stdin is already closed, don't restart the reader
+	if stdinClosed.Load() {
+		return nil
+	}
 	stdinOnce.Do(initStdinReader)
 	return func() tea.Msg {
 		select {

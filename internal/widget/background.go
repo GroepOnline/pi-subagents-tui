@@ -13,28 +13,44 @@ type BackgroundWidget struct {
 	width  int
 	height int
 	frame  int
+	done   chan struct{}
 }
 
 // NewPlasmaBackground creates a new plasma background with the given dimensions.
 func NewPlasmaBackground(width, height int) *BackgroundWidget {
-	return &BackgroundWidget{width: width, height: height}
+	return &BackgroundWidget{
+		width:  width,
+		height: height,
+		done:   make(chan struct{}),
+	}
 }
 
 // Init returns a tick command to start the animation loop.
 func (w *BackgroundWidget) Init() tea.Cmd {
-	return tickCmd()
+	return w.tickCmd()
 }
 
 // Update handles window resize and tick messages.
-func (w *BackgroundWidget) Update(msg tea.Msg) (*BackgroundWidget, tea.Cmd) {
+func (w *BackgroundWidget) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
 		w.width = msg.Width
 		w.height = msg.Height
 	case tickMsg:
 		w.frame++
+		return w, w.tickCmd()
 	}
 	return w, nil
+}
+
+// Stop cancels the animation loop to prevent goroutine leaks.
+func (w *BackgroundWidget) Stop() {
+	select {
+	case <-w.done:
+		// Already closed
+	default:
+		close(w.done)
+	}
 }
 
 // View renders the plasma background as an ANSI-colored string.
@@ -67,11 +83,11 @@ func (w *BackgroundWidget) View() string {
 
 			// Use 24-bit ANSI background color
 			buf.WriteString("\033[48;2;")
-			buf.WriteString(itoa(r))
+			buf.WriteString(Itoa(r))
 			buf.WriteByte(';')
-			buf.WriteString(itoa(g))
+			buf.WriteString(Itoa(g))
 			buf.WriteByte(';')
-			buf.WriteString(itoa(b))
+			buf.WriteString(Itoa(b))
 			buf.WriteByte('m')
 			buf.WriteByte(' ')
 		}
@@ -84,23 +100,20 @@ func (w *BackgroundWidget) View() string {
 	return buf.String()
 }
 
-// itoa is a fast int-to-string for small non-negative ints (0-255).
-func itoa(i int) string {
-	if i < 10 {
-		return string(rune('0' + i))
-	}
-	if i < 100 {
-		return string([]byte{byte('0' + i/10), byte('0' + i%10)})
-	}
-	return string([]byte{byte('0' + i/100), byte('0' + (i/10)%10), byte('0' + i%10)})
-}
-
 // tickMsg is sent on every animation frame.
 type tickMsg struct{}
 
-// tickCmd returns a command that sends a tickMsg after a short delay.
-func tickCmd() tea.Cmd {
-	return tea.Tick(16, func(time.Time) tea.Msg {
-		return tickMsg{}
-	})
+// tickCmd returns a command that sends a tickMsg after a short delay,
+// or nil if the widget has been stopped.
+func (w *BackgroundWidget) tickCmd() tea.Cmd {
+	return func() tea.Msg {
+		timer := time.NewTimer(16 * time.Millisecond)
+		defer timer.Stop()
+		select {
+		case <-timer.C:
+			return tickMsg{}
+		case <-w.done:
+			return nil
+		}
+	}
 }

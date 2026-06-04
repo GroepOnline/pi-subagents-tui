@@ -49,7 +49,7 @@ func (m Model) View() string {
 	var lines []string
 	title := "Pi Cinematic TUI Dashboard"
 	if len(state.Agents) > 0 {
-		title += " - " + itoa(len(state.Agents)) + " Active Agents"
+		title += " - " + Itoa(len(state.Agents)) + " Active Agents"
 	}
 	lines = append(lines, "\n\n  "+titleStyle.Render(title))
 
@@ -69,11 +69,11 @@ func (m Model) View() string {
 		line := header
 
 		if state.ShowTokenUsage && a.Tokens > 0 {
-			line += " " + tokenStyle.Render("("+itoa(a.Tokens)+" tokens)")
+			line += " " + tokenStyle.Render("("+Itoa(a.Tokens)+" tokens)")
 		}
 
 		if state.ShowTurnProgress && a.Progress > 0 {
-			line += " " + progressStyle.Render("["+itoa(a.Progress)+"%]")
+			line += " " + progressStyle.Render("["+Itoa(a.Progress)+"%]")
 		}
 
 		if state.ShowActivityStream && a.Activity != "" {

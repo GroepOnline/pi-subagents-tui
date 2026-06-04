@@ -11,7 +11,7 @@ jobs:
     name: Analyze
     runs-on: ubuntu-latest
     permissions:
-      read-all
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -27,3 +27,5 @@ jobs:
       uses: github/codeql-action/autobuild@v4
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4
+      with:
+        upload: never

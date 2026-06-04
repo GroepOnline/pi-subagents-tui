@@ -12,7 +12,7 @@ When the user sets UI style to `"cinematic"` in `/agents` → Settings, `src/ui/
 
 ## Architecture
 
-```
+```text
 ┌─────────────────┐      JSON payload      ┌──────────────────┐
 │  TypeScript     │ ────────stdin────────> │  Go sidecar      │
 │  agent-widget.ts│   {agents, tokens,     │  cinematic-tui   │
@@ -31,11 +31,11 @@ interface CinematicPayload {
     name: string;
     status: "running" | "completed" | "failed";
     description: string;
-    spinner: string;        // Current spinner frame
-    duration: string;       // Formatted duration
+    spinner: string; // Current spinner frame
+    duration: string; // Formatted duration
     tokens: number;
     turns: number;
-    activity?: string;      // Latest activity text
+    activity?: string; // Latest activity text
   }>;
   showActivityStream: boolean;
   showTokenUsage: boolean;
@@ -54,10 +54,8 @@ interface CinematicPayload {
 ### Build
 
 ```bash
-cd cinematic-renderer
-
 # Build native binary
-go build -o cinematic-tui ./...
+go build -o cinematic-tui .
 
 # Or build for all platforms
 GOOS=linux GOARCH=amd64 go build -o cinematic-tui-linux ./...
@@ -79,8 +77,8 @@ go build ./...
 
 ### Project Structure
 
-```
-cinematic-renderer/
+```text
+.
   main.go                    # Entry point
   go.mod / go.sum             # Dependencies
   internal/
@@ -108,6 +106,7 @@ go test ./... -v
 ```
 
 Tests cover:
+
 - JSON parsing of payloads
 - Graceful handling of invalid/malformed JSON
 - Terminal resize handling
@@ -165,7 +164,7 @@ this.sidecar = undefined;
 
 ### Binary not found
 
-Ensure `cinematic-tui` (or `cinematic-tui.exe` on Windows) exists in `cinematic-renderer/`. It is ignored by git (see `.gitignore`) and must be built locally.
+Ensure `cinematic-tui` (or `cinematic-tui.exe` on Windows) exists in the repo root. It is ignored by Git (see `.gitignore`) and must be built locally.
 
 ### No output appearing
 
@@ -187,6 +186,6 @@ go:
   steps:
     - uses: actions/checkout@v6
     - uses: actions/setup-go@v5
-      with: { go-version: '1.26' }
-    - run: cd cinematic-renderer && go vet ./... && go build ./... && go test ./...
+      with: { go-version: "1.26" }
+    - run: go vet ./... && go build ./... && go test ./...
 ```

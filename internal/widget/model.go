@@ -1,6 +1,9 @@
 package widget
 
 import (
+	"fmt"
+	"os"
+
 	tea "github.com/charmbracelet/bubbletea"
 )
 
@@ -37,7 +40,9 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case tea.WindowSizeMsg:
 		m.width = msg.Width
 		m.height = msg.Height
-		m.bg, _ = m.bg.Update(msg)
+		// Update background in-place to avoid leaking tick goroutine
+		_, cmd := m.bg.Update(msg)
+		return m, cmd
 	case stateUpdateMsg:
 		m.state = CinematicPayload(msg)
 		return m, startStdinReader()
@@ -45,12 +50,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		// Stdin closed, we could show a message or just keep running
 		return m, nil
 	case stdinErrorMsg:
-		// Log error but keep running
-		// In a real app, we might want to show this in the UI
-		return m, startStdinReader()
+		// Log error to stderr and continue running
+		fmt.Fprintf(os.Stderr, "stdin parse error: %v\n", msg.err)
+		return m, nil
 	}
 
-	var cmd tea.Cmd
-	m.bg, cmd = m.bg.Update(msg)
+	// Update background for tick messages
+	_, cmd := m.bg.Update(msg)
 	return m, cmd
 }
