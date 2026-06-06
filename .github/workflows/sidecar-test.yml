@@ -1,0 +1,161 @@
+name: Sidecar Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  GO_VERSION: "1.26"
+  NODE_VERSION: "22"
+
+jobs:
+  # ── Cross-platform build matrix (cross-compiled on ubuntu) ──
+  build:
+    strategy:
+      matrix:
+        goos: [linux, darwin, windows]
+        goarch: [amd64, arm64]
+        exclude:
+          # linux/arm64 is uncommon for CLI tools and has no testing advantage
+          - goos: linux
+            goarch: arm64
+          # Windows arm64 runner doesn't exist on GHA
+          - goos: windows
+            goarch: arm64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build cinematic-tui (${{ matrix.goos }}/${{ matrix.goarch }})
+        run: |
+          EXT=""
+          [ "${{ matrix.goos }}" = "windows" ] && EXT=".exe"
+          GOOS=${{ matrix.goos }} GOARCH=${{ matrix.goarch }} \
+            go build -o "cinematic-tui-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}" -v .
+
+      - name: Verify binary format
+        run: |
+          EXT=""
+          [ "${{ matrix.goos }}" = "windows" ] && EXT=".exe"
+          BIN="cinematic-tui-${{ matrix.goos }}-${{ matrix.goarch }}${EXT}"
+          file "$BIN"
+          case "${{ matrix.goos }}" in
+            linux)   file "$BIN" | grep -qi "ELF"   || { echo "FAIL: not an ELF binary"; exit 1; } ;;
+            darwin)  file "$BIN" | grep -qi "Mach-O" || { echo "FAIL: not a Mach-O binary"; exit 1; } ;;
+            windows) file "$BIN" | grep -qi "PE32"   || { echo "FAIL: not a PE binary"; exit 1; } ;;
+          esac
+          echo "PASS: valid ${{ matrix.goos }}/${{ matrix.goarch }} binary"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cinematic-tui-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: cinematic-tui-${{ matrix.goos }}-${{ matrix.goarch }}${{ matrix.goos == 'windows' && '.exe' || '' }}
+
+  # ── Linux functional tests ──
+  test:
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download linux/amd64 binary
+        uses: actions/download-artifact@v4
+        with:
+          name: cinematic-tui-linux-amd64
+
+      - name: Prepare cinematic-tui binary for tests
+        run: |
+          chmod +x cinematic-tui-linux-amd64
+          mv cinematic-tui-linux-amd64 cinematic-tui
+
+      - name: Test — dashboard payload
+        run: |
+          echo "=== Dashboard scenario ==="
+          cat test/payloads/dashboard.json | timeout 10 ./cinematic-tui --sidecar > /tmp/sidecar-stdout.txt 2>/tmp/sidecar-stderr.txt
+          echo "Exit code: $?"
+          echo "--- Stderr ---"
+          cat /tmp/sidecar-stderr.txt
+          echo "--- Stdout (first 500 chars) ---"
+          head -c 500 /tmp/sidecar-stdout.txt
+          echo ""
+          STDOUT_SIZE=$(wc -c < /tmp/sidecar-stdout.txt)
+          echo "Stdout: ${STDOUT_SIZE} bytes"
+          if [ "$STDOUT_SIZE" -lt 100 ]; then
+            echo "FAIL: stdout too small"; exit 1
+          fi
+          if ! grep -q "sidecar.*started" /tmp/sidecar-stderr.txt; then
+            echo "FAIL: expected '[sidecar] started' in stderr"; exit 1
+          fi
+          echo "PASS"
+
+      - name: Test — mixed payload (all orchestrator statuses)
+        run: |
+          echo "=== Mixed scenario ==="
+          cat test/payloads/mixed.json | timeout 10 ./cinematic-tui --sidecar > /tmp/sidecar-stdout.txt 2>/tmp/sidecar-stderr.txt
+          echo "Exit code: $?"
+          STDOUT_SIZE=$(wc -c < /tmp/sidecar-stdout.txt)
+          echo "Stdout: ${STDOUT_SIZE} bytes"
+          [ "$STDOUT_SIZE" -ge 100 ] || { echo "FAIL: stdout too small"; exit 1; }
+          echo "PASS"
+
+      - name: Test — idle payload (no agents, plasma only)
+        run: |
+          echo "=== Idle scenario ==="
+          cat test/payloads/idle.json | timeout 10 ./cinematic-tui --sidecar > /tmp/sidecar-stdout.txt 2>/tmp/sidecar-stderr.txt
+          echo "Exit code: $?"
+          STDOUT_SIZE=$(wc -c < /tmp/sidecar-stdout.txt)
+          echo "Stdout: ${STDOUT_SIZE} bytes"
+          [ "$STDOUT_SIZE" -ge 100 ] || { echo "FAIL: stdout too small"; exit 1; }
+          echo "PASS"
+
+      - name: Test — orchestrator simulation (single payload)
+        run: |
+          echo "=== Orchestrator simulation: single payload ==="
+          timeout 30 node scripts/simulate-orchestrator.mjs \
+            --payload test/payloads/dashboard.json \
+            --path ./cinematic-tui \
+            --interval 500 \
+            --ticks 1
+          echo "PASS"
+
+      - name: Test — rapid cycle through all scenarios
+        run: |
+          echo "=== Rapid cycle through all 3 scenarios ==="
+          timeout 30 node scripts/simulate-orchestrator.mjs \
+            --path ./cinematic-tui \
+            --interval 1000 \
+            --ticks 3
+          echo "PASS"
+
+      - name: Test — showcase renders (direct output, no TTY)
+        run: |
+          echo "=== Showcase renders ==="
+          for scenario in dashboard mixed idle; do
+            echo "--- $scenario ---"
+            OUTPUT=$(go run ./cmd/showcase/ "$scenario" 2>/dev/null)
+            LINE_COUNT=$(echo "$OUTPUT" | wc -l)
+            echo "Lines: $LINE_COUNT"
+            [ "$LINE_COUNT" -ge 5 ] || { echo "FAIL: too few lines"; exit 1; }
+            echo "$OUTPUT" | head -5
+            echo "..."
+            echo "OK"
+          done
+          echo "PASS"

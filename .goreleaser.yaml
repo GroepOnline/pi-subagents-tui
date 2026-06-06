@@ -1,0 +1,104 @@
+# GoReleaser configuration for pi-subagents-tui (cinematic-tui sidecar).
+# Builds for Linux, macOS (Intel + Apple Silicon), and Windows.
+#
+# Usage:
+#   goreleaser release --snapshot --clean
+#   goreleaser release --clean                          # needs GITHUB_TOKEN
+#
+# Docs: https://goreleaser.com
+
+version: 2
+
+before:
+  hooks:
+    - go mod tidy
+
+builds:
+  - id: cinematic-tui
+    main: .
+    binary: cinematic-tui
+    ldflags:
+      - -s -w
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: linux
+        goarch: arm64
+      - goos: windows
+        goarch: arm64
+    env:
+      - CGO_ENABLED=0
+
+archives:
+  - id: default
+    formats: ["tar.gz"]
+    name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_
+      {{- if eq .Os "darwin" }}macOS
+      {{- else }}{{ .Os }}{{ end }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        formats: ["zip"]
+    files:
+      - README.md
+
+checksum:
+  name_template: "checksums.txt"
+  algorithm: sha256
+
+snapshot:
+  name_template: "{{ .Version }}-next"
+
+changelog:
+  sort: asc
+  use: github
+  groups:
+    - title: Features
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: "Bug fixes"
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 1
+    - title: "Maintenance"
+      regexp: "^.*chore[(\\w)]*:+.*$"
+      order: 2
+    - title: Others
+      order: 999
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+
+release:
+  github:
+    owner: OnlineChefGroep
+    name: pi-subagents-tui
+  prerelease: auto
+  make_latest: true
+
+nfpms:
+  - id: default
+    package_name: cinematic-tui
+    file_name_template: >-
+      {{ .ProjectName }}_{{ .Version }}_
+      {{- if eq .Os "darwin" }}macOS
+      {{- else }}{{ .Os }}{{ end }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else }}{{ .Arch }}{{ end }}
+    vendor: "Online Chef Groep"
+    homepage: "https://github.com/OnlineChefGroep/pi-subagents-tui"
+    maintainer: "Online Chef Groep"
+    description: "Go cinematic TUI sidecar for pi-agent-orchestrator"
+    license: "MIT"
+    formats:
+      - apk
+      - deb
+      - rpm
+    bindir: /usr/local/bin
