@@ -78,7 +78,7 @@ changelog:
 
 release:
   github:
-    owner: OnlineChefGroep
+    owner: GroepOnline
     name: pi-subagents-tui
   prerelease: auto
   make_latest: true
@@ -93,7 +93,7 @@ nfpms:
       {{- if eq .Arch "amd64" }}x86_64
       {{- else }}{{ .Arch }}{{ end }}
     vendor: "Online Chef Groep"
-    homepage: "https://github.com/OnlineChefGroep/pi-subagents-tui"
+    homepage: "https://github.com/GroepOnline/pi-subagents-tui"
     maintainer: "Online Chef Groep"
     description: "Go cinematic TUI sidecar for pi-agent-orchestrator"
     license: "MIT"
