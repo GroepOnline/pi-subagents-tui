@@ -1,5 +1,5 @@
 {
-  "name": "@onlinechefgroep/pi-subagents-tui",
+  "name": "@groeponline/pi-subagents-tui",
   "version": "0.1.0",
   "private": true,
   "description": "Go cinematic TUI sidecar for pi-agent-orchestrator",

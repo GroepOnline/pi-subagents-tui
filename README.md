@@ -1,6 +1,6 @@
 # Pi Sub-Agents TUI — Cinematic Dashboard Sidecar
 
-> Go-based TUI renderer for the cinematic agent widget. Fully compatible with the [pi-agent-orchestrator](https://github.com/OnlineChefGroep/pi-agent-orchestrator).
+> Go-based TUI renderer for the cinematic agent widget. Fully compatible with the [pi-agent-orchestrator](https://github.com/GroepOnline/pi-agent-orchestrator).
 >
 > Communicates with the TypeScript host via JSON over stdin.
 
