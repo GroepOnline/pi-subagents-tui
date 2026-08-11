@@ -27,7 +27,8 @@ jobs:
           # Windows arm64 runner doesn't exist on GHA
           - goos: windows
             goarch: arm64
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners banned until Actions spending restored (fleet only).
+    runs-on: ${{ github.event_name == 'pull_request' && fromJSON('["self-hosted","Linux","X64","pr-isolated"]') || fromJSON('["self-hosted","Linux","X64","heavy"]') }}
     steps:
       - uses: actions/checkout@v7
 
@@ -64,7 +65,8 @@ jobs:
   # ── Linux functional tests ──
   test:
     needs: [build]
-    runs-on: ubuntu-latest
+    # GitHub-hosted runners banned until Actions spending restored (fleet only).
+    runs-on: ${{ github.event_name == 'pull_request' && fromJSON('["self-hosted","Linux","X64","pr-isolated"]') || fromJSON('["self-hosted","Linux","X64","heavy"]') }}
     steps:
       - uses: actions/checkout@v7
 
